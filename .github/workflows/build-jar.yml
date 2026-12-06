@@ -1,0 +1,60 @@
+name: Build Living World JAR
+
+on:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/build-jar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Extract uploaded project ZIP
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          if [ -z "$archive" ]; then
+            echo "No project ZIP found in the repository root." >&2
+            exit 1
+          fi
+          mkdir -p extracted
+          unzip -q "$archive" -d extracted
+          build_file="$(find extracted -name build.gradle -print -quit)"
+          if [ -z "$build_file" ]; then
+            echo "No build.gradle found inside the uploaded ZIP." >&2
+            exit 1
+          fi
+          project_dir="$(dirname "$build_file")"
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+
+      - name: Build mod
+        run: gradle -p "${{ steps.project.outputs.project_dir }}" build --stacktrace
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: living-world-mod-jar
+          path: ${{ steps.project.outputs.project_dir }}/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
