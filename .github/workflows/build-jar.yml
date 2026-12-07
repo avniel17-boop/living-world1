@@ -158,13 +158,13 @@ jobs:
                   changed = changed or (text != before)
               if changed:
                   if "import com.livingworld.BlockRefs;" not in text and "package com.livingworld;" not in text:
-                      first, sep, rest = text.partition("\\n")
+                      first, sep, rest = text.partition("\n")
                       if not sep or not first.startswith("package "):
                           raise SystemExit(f"Cannot add BlockRefs import to {path}")
-                      text = first + "\\n\\nimport com.livingworld.BlockRefs;\\n" + rest
+                      text = first + "\n\nimport com.livingworld.BlockRefs;\n" + rest
                   path.write_text(text, encoding="utf-8")
 
-          block_declarations = "\\n".join(
+          block_declarations = "\n".join(
               f'    public static final Block {field} = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("{block_id}"));'
               for field, block_id in missing_blocks.items()
           )
@@ -200,10 +200,10 @@ jobs:
                   "b.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);"
               )
               if "import net.minecraft.world.item.component.SwingAnimation;" not in text:
-                  first, sep, rest = text.partition("\\n")
+                  first, sep, rest = text.partition("\n")
                   if not sep or not first.startswith("package "):
                       raise SystemExit("Cannot add SwingAnimation import to Construction.java")
-                  text = first + "\\n\\nimport net.minecraft.world.item.component.SwingAnimation;\\n" + rest
+                  text = first + "\n\nimport net.minecraft.world.item.component.SwingAnimation;\n" + rest
               construction.write_text(text, encoding="utf-8")
 
           print(f"Applied Minecraft 26.3 compatibility patch to {len(files)} Java files.")
