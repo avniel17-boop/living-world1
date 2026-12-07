@@ -1,4 +1,4 @@
-name: Build Living World JAR
+name: Build Living World JAR (V2)
 
 on:
   push:
@@ -33,7 +33,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          if [ -f livingworld-v2-ready-to-build.zip ]; then
+            archive="livingworld-v2-ready-to-build.zip"
+          else
+            archive="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          fi
           if [ -z "$archive" ]; then
             echo "No project ZIP found in the repository root." >&2
             exit 1
@@ -216,7 +220,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: living-world-mod-jar
+          name: living-world-mod-jar-v2
           path: ${{ steps.project.outputs.project_dir }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
