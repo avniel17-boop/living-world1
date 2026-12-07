@@ -68,7 +68,7 @@ jobs:
           names = set()
           for path in files:
               text = path.read_text(encoding="utf-8")
-              names.update(re.findall(r"\\bEntityType\\.([A-Z][A-Z0-9_]*)\\b", text))
+              names.update(re.findall(r"\bEntityType\.([A-Z][A-Z0-9_]*)\b", text))
 
           if not names:
               raise SystemExit("No legacy EntityType constants found; refusing to create an empty compatibility layer.")
@@ -76,21 +76,21 @@ jobs:
           for path in files:
               text = path.read_text(encoding="utf-8")
               patched, count = re.subn(
-                  r"\\bEntityType\\.([A-Z][A-Z0-9_]*)\\b",
-                  r"EntityTypeRefs.\\1",
+                  r"\bEntityType\.([A-Z][A-Z0-9_]*)\b",
+                  r"EntityTypeRefs.\1",
                   text
               )
               if count:
                   if "package com.livingworld;" not in patched:
-                      match = re.search(r"^(package [^;]+;\\s*)$", patched, re.MULTILINE)
+                      match = re.search(r"^(package [^;]+;\s*)$", patched, re.MULTILINE)
                       if not match:
                           raise SystemExit(f"Cannot add EntityTypeRefs import to {path}")
-                      patched = patched[:match.end()] + "\\nimport com.livingworld.EntityTypeRefs;" + patched[match.end():]
+                      patched = patched[:match.end()] + "\nimport com.livingworld.EntityTypeRefs;" + patched[match.end():]
                   path.write_text(patched, encoding="utf-8")
 
           entry = java_root / "com" / "livingworld" / "EntityTypeRefs.java"
           entry.parent.mkdir(parents=True, exist_ok=True)
-          declarations = "\\n".join(
+          declarations = "\n".join(
               f'    public static final EntityType<?> {name} = get("{name.lower()}");'
               for name in sorted(names)
           )
@@ -131,7 +131,7 @@ jobs:
 
           seats = java_root / "com" / "livingworld" / "goal" / "Seats.java"
           if seats.exists():
-              text = seats.read_text(encoding="utf-8").replace("        seat.setInvulnerable(true);\\n", "")
+              text = seats.read_text(encoding="utf-8").replace("        seat.setInvulnerable(true);\n", "")
               seats.write_text(text, encoding="utf-8")
 
           print(f"Applied Minecraft 26.3 compatibility patch to {len(files)} Java files.")
