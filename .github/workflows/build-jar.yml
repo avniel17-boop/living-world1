@@ -48,6 +48,96 @@ jobs:
           project_dir="$(dirname "$build_file")"
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
 
+      - name: Patch Minecraft 26.3 API changes
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import os
+
+          project = Path(os.environ["PROJECT_DIR"])
+          java_root = project / "src" / "main" / "java"
+          if not java_root.is_dir():
+              raise SystemExit(f"Java source directory not found: {java_root}")
+
+          files = list(java_root.rglob("*.java"))
+          names = set()
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              names.update(re.findall(r"\\bEntityType\\.([A-Z][A-Z0-9_]*)\\b", text))
+
+          if not names:
+              raise SystemExit("No legacy EntityType constants found; refusing to create an empty compatibility layer.")
+
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              patched, count = re.subn(
+                  r"\\bEntityType\\.([A-Z][A-Z0-9_]*)\\b",
+                  r"EntityTypeRefs.\\1",
+                  text
+              )
+              if count:
+                  if "package com.livingworld;" not in patched:
+                      match = re.search(r"^(package [^;]+;\\s*)$", patched, re.MULTILINE)
+                      if not match:
+                          raise SystemExit(f"Cannot add EntityTypeRefs import to {path}")
+                      patched = patched[:match.end()] + "\\nimport com.livingworld.EntityTypeRefs;" + patched[match.end():]
+                  path.write_text(patched, encoding="utf-8")
+
+          entry = java_root / "com" / "livingworld" / "EntityTypeRefs.java"
+          entry.parent.mkdir(parents=True, exist_ok=True)
+          declarations = "\\n".join(
+              f'    public static final EntityType<?> {name} = get("{name.lower()}");'
+              for name in sorted(names)
+          )
+          helper = """package com.livingworld;
+
+          import net.minecraft.core.registries.BuiltInRegistries;
+          import net.minecraft.resources.Identifier;
+          import net.minecraft.world.entity.EntityType;
+
+          /**
+           * Minecraft 26.3 keeps entity types in the built-in registry rather than exposing
+           * the older EntityType.ZOMBIE-style static fields.
+           */
+          public final class EntityTypeRefs {
+              private EntityTypeRefs() {}
+
+              private static EntityType<?> get(String path) {
+                  EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(path));
+                  if (type == null) {
+                      throw new IllegalStateException("Missing vanilla entity type: minecraft:" + path);
+                  }
+                  return type;
+              }
+
+          __DECLARATIONS__
+          }
+          """.replace("__DECLARATIONS__", declarations)
+          entry.write_text(helper, encoding="utf-8")
+
+          living_world = java_root / "com" / "livingworld" / "LivingWorld.java"
+          if living_world.exists():
+              text = living_world.read_text(encoding="utf-8")
+              text = text.replace(
+                  "import net.fabricmc.fabric.api.entity.event.v1.ServerEntityEvents;",
+                  "import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;"
+              )
+              living_world.write_text(text, encoding="utf-8")
+
+          seats = java_root / "com" / "livingworld" / "goal" / "Seats.java"
+          if seats.exists():
+              text = seats.read_text(encoding="utf-8").replace("        seat.setInvulnerable(true);\\n", "")
+              seats.write_text(text, encoding="utf-8")
+
+          print(f"Applied Minecraft 26.3 compatibility patch to {len(files)} Java files.")
+          print(f"Generated registry lookup references for {len(names)} entity types.")
+          PY
+
       - name: Build mod
         run: gradle -p "${{ steps.project.outputs.project_dir }}" build --stacktrace
 
