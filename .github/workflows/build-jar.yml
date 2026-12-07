@@ -134,10 +134,10 @@ jobs:
               text = seats.read_text(encoding="utf-8").replace("        seat.setInvulnerable(true);\n", "")
               seats.write_text(text, encoding="utf-8")
 
-          # Minecraft 26.3 exposes saved scoreboard tags through getCommandTags().
+          # Minecraft 26.3 exposes saved entity tags through entityTags().
           for path in files:
               text = path.read_text(encoding="utf-8")
-              updated = text.replace("getTags()", "getCommandTags()")
+              updated = text.replace("getTags()", "entityTags()")
               if updated != text:
                   path.write_text(updated, encoding="utf-8")
 
