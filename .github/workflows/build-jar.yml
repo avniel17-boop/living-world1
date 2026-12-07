@@ -134,6 +134,78 @@ jobs:
               text = seats.read_text(encoding="utf-8").replace("        seat.setInvulnerable(true);\n", "")
               seats.write_text(text, encoding="utf-8")
 
+          # Minecraft 26.3 exposes saved scoreboard tags through getCommandTags().
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              updated = text.replace("getTags()", "getCommandTags()")
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+
+          # Resolve legacy block fields through the built-in registry.
+          missing_blocks = {
+              "ORANGE_TERRACOTTA": "orange_terracotta",
+              "WHITE_TERRACOTTA": "white_terracotta",
+              "RED_BED": "red_bed",
+              "RED_CARPET": "red_carpet",
+          }
+          block_refs = java_root / "com" / "livingworld" / "BlockRefs.java"
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              changed = False
+              for field in missing_blocks:
+                  before = text
+                  text = text.replace("Blocks." + field, "BlockRefs." + field)
+                  changed = changed or (text != before)
+              if changed:
+                  if "import com.livingworld.BlockRefs;" not in text and "package com.livingworld;" not in text:
+                      first, sep, rest = text.partition("\\n")
+                      if not sep or not first.startswith("package "):
+                          raise SystemExit(f"Cannot add BlockRefs import to {path}")
+                      text = first + "\\n\\nimport com.livingworld.BlockRefs;\\n" + rest
+                  path.write_text(text, encoding="utf-8")
+
+          block_declarations = "\\n".join(
+              f'    public static final Block {field} = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("{block_id}"));'
+              for field, block_id in missing_blocks.items()
+          )
+          block_helper = """package com.livingworld;
+
+          import net.minecraft.core.registries.BuiltInRegistries;
+          import net.minecraft.resources.Identifier;
+          import net.minecraft.world.level.block.Block;
+
+          /** Registry-backed vanilla block references for Minecraft 26.3. */
+          public final class BlockRefs {
+              private BlockRefs() {}
+
+          __DECLARATIONS__
+          }
+          """.replace("__DECLARATIONS__", block_declarations)
+          block_refs.write_text(block_helper, encoding="utf-8")
+
+          renderer = java_root / "com" / "livingworld" / "client" / "mixin" / "LivingEntityRendererMixin.java"
+          if renderer.exists():
+              text = renderer.read_text(encoding="utf-8")
+              text = text.replace(
+                  "poseStack.mulPose(Axis.XP.rotationDegrees(TILT_DEGREES));",
+                  "poseStack.rotate(Axis.XP, TILT_DEGREES);"
+              )
+              renderer.write_text(text, encoding="utf-8")
+
+          construction = java_root / "com" / "livingworld" / "village" / "Construction.java"
+          if construction.exists():
+              text = construction.read_text(encoding="utf-8")
+              text = text.replace(
+                  "b.swing(InteractionHand.MAIN_HAND);",
+                  "b.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);"
+              )
+              if "import net.minecraft.world.item.component.SwingAnimation;" not in text:
+                  first, sep, rest = text.partition("\\n")
+                  if not sep or not first.startswith("package "):
+                      raise SystemExit("Cannot add SwingAnimation import to Construction.java")
+                  text = first + "\\n\\nimport net.minecraft.world.item.component.SwingAnimation;\\n" + rest
+              construction.write_text(text, encoding="utf-8")
+
           print(f"Applied Minecraft 26.3 compatibility patch to {len(files)} Java files.")
           print(f"Generated registry lookup references for {len(names)} entity types.")
           PY
