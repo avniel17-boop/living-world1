@@ -1,4 +1,4 @@
-name: Build Living World JAR (V3)
+name: Build Living World JAR (V4)
 
 on:
   push:
@@ -33,7 +33,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f livingworld-v3-ready-to-build.zip ]; then
+          if [ -f livingworld-v4-dwellagers.zip ]; then
+            archive="livingworld-v4-dwellagers.zip"
+          elif [ -f livingworld-v3-ready-to-build.zip ]; then
             archive="livingworld-v3-ready-to-build.zip"
           elif [ -f livingworld-v2-ready-to-build.zip ]; then
             archive="livingworld-v2-ready-to-build.zip"
@@ -223,7 +225,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: living-world-mod-jar-v3
+          name: living-world-mod-jar-v4
           path: ${{ steps.project.outputs.project_dir }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
