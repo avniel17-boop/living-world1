@@ -150,6 +150,7 @@ jobs:
           # Resolve legacy block fields through the built-in registry.
           missing_blocks = {
               "ORANGE_TERRACOTTA": "orange_terracotta",
+              "RED_TERRACOTTA": "red_terracotta",
               "WHITE_TERRACOTTA": "white_terracotta",
               "RED_BED": "red_bed",
               "RED_CARPET": "red_carpet",
