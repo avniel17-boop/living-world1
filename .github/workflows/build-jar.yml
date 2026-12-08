@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -245,3 +245,16 @@ jobs:
           path: ${{ steps.project.outputs.project_dir }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit the playable JAR into the repo (builds/)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p builds
+          jar="$(ls "${{ steps.project.outputs.project_dir }}"/build/libs/*.jar | grep -v -- '-sources' | head -n1)"
+          cp "$jar" builds/livingworld-playable.jar
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add builds/livingworld-playable.jar
+          git commit -m "Add built playable JAR" || exit 0
+          git push
