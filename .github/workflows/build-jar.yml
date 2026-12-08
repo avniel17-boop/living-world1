@@ -142,6 +142,16 @@ jobs:
               text = seats.read_text(encoding="utf-8").replace("        seat.setInvulnerable(true);\n", "")
               seats.write_text(text, encoding="utf-8")
 
+          # Minecraft 26.3 moved AbstractVillager into the villager package.
+          dwellager = java_root / "com" / "livingworld" / "dwellage" / "Dwellager.java"
+          if dwellager.exists():
+              text = dwellager.read_text(encoding="utf-8")
+              text = text.replace(
+                  "import net.minecraft.world.entity.npc.AbstractVillager;",
+                  "import net.minecraft.world.entity.npc.villager.AbstractVillager;"
+              )
+              dwellager.write_text(text, encoding="utf-8")
+
           # Minecraft 26.3 exposes saved entity tags through entityTags().
           for path in files:
               text = path.read_text(encoding="utf-8")
