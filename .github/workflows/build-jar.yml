@@ -202,10 +202,10 @@ jobs:
           """.replace("__DECLARATIONS__", block_declarations)
           block_refs.write_text(block_helper, encoding="utf-8")
 
-          # Minecraft 26.3 render states expose swing progress as swingAnimation.
+          # Keep the model's attack animation tied to the inherited HumanoidRenderState.attackTime field.
           dwellager_model = java_root / "com" / "livingworld" / "client" / "DwellagerModel.java"
           if dwellager_model.exists():
-              text = dwellager_model.read_text(encoding="utf-8").replace("state.attackTime", "state.swingAnimation")
+              text = dwellager_model.read_text(encoding="utf-8").replace("state.swingAnimation", "state.attackTime")
               dwellager_model.write_text(text, encoding="utf-8")
 
           renderer = java_root / "com" / "livingworld" / "client" / "mixin" / "LivingEntityRendererMixin.java"
