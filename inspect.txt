@@ -1,9 +1,13 @@
-data:data/minecraft/worldgen/biome/plains.json
-ls:data/minecraft/worldgen/biome/
-net.minecraft.world.level.chunk.ChunkAccess
-net.minecraft.world.level.chunk.ChunkGenerator
 net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
-net.minecraft.world.level.chunk.LevelChunkSection
 net.minecraft.world.level.biome.BiomeResolver
-net.minecraft.server.level.ServerLevel
-net.minecraft.world.level.biome.Biome
+net.minecraft.server.level.ServerLevel::getSeed|registryAccess|getChunkSource
+net.minecraft.world.level.chunk.LevelChunkSection::Biome|setBlockState
+net.minecraft.fabric.dummy::x
+net.minecraft.world.level.block.Blocks::GRASS_BLOCK|DIRT |STONE |ANDESITE|TUFF|GRANITE|DIORITE|CALCITE|MOSS_BLOCK|COARSE_DIRT|PODZOL|SPRUCE_PLANKS|OAK_PLANKS|OAK_LOG|SPRUCE_LOG|DARK_OAK|STONE_BRICKS|OAK_FENCE|SPRUCE_FENCE|LANTERN|OAK_SLAB|SPRUCE_SLAB|OAK_STAIRS|SPRUCE_STAIRS|COBBLESTONE |MOSSY_COBBLESTONE |WATER|AIR|BEDROCK|DEEPSLATE |MUD|CLAY|GRAVEL|SAND |RED_TERRACOTTA|TERRACOTTA|SHORT_GRASS|FERN|OAK_LEAVES|VINE
+net.minecraft.world.level.levelgen.feature.TreeFeature::place
+net.minecraft.data.worldgen.features.TreeFeatures::OAK|FANCY_OAK|SUPER_BIRCH
+ls:data/minecraft/worldgen/configured_feature/.*oak
+data:data/minecraft/worldgen/configured_feature/fancy_oak.json
+data:data/minecraft/worldgen/configured_feature/trees_plains.json
+data:data/minecraft/worldgen/placed_feature/trees_plains.json
+data:data/minecraft/worldgen/configured_feature/oak.json

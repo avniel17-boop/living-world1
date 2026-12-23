@@ -253,6 +253,7 @@ jobs:
               data:*) f="${line#data:}"; echo "=== $f"; unzip -p "$jar" "$f" | head -c 6000; echo;;
               ls:*) d="${line#ls:}"; echo "=== ls $d"; unzip -l "$jar" | grep "$d" | awk '{print $4}' | head -80;;
               "") ;;
+              *::*) c="${line%%::*}"; pat="${line#*::}"; echo "=== javap $c ~ $pat"; javap -p -cp "$jar" "$c" 2>&1 | grep -E "$pat" | head -80;;
               *) echo "=== javap $line"; javap -p -cp "$jar" "$line" 2>&1 | head -150;;
             esac
           done < inspect.txt
