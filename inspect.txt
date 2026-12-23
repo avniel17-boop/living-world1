@@ -1,7 +1,10 @@
-net.minecraft.world.level.block.Blocks::GRASS_BLOCK|DIRT;|STONE;|ANDESITE;|TUFF;|GRANITE;|DIORITE;|CALCITE;|MOSS_BLOCK|COARSE_DIRT|PODZOL|SPRUCE_PLANKS|OAK_PLANKS|OAK_LOG|SPRUCE_LOG|STONE_BRICKS;|OAK_FENCE;|SPRUCE_FENCE|LANTERN;|OAK_SLAB|SPRUCE_SLAB|OAK_STAIRS|SPRUCE_STAIRS|COBBLESTONE;|MOSSY_COBBLESTONE;|WATER;|AIR;|BEDROCK|DEEPSLATE;|MUD;|CLAY;|GRAVEL;|RED_TERRACOTTA|TERRACOTTA|SHORT_GRASS|OAK_LEAVES|VINE;|DARK_OAK_LOG|DARK_OAK_PLANKS|DARK_OAK_FENCE|STRIPPED
 data:data/minecraft/worldgen/configured_feature/fancy_oak.json
+data:data/minecraft/worldgen/placed_feature/fancy_oak_checked.json
 data:data/minecraft/worldgen/configured_feature/trees_plains.json
 data:data/minecraft/worldgen/placed_feature/trees_plains.json
-data:data/minecraft/worldgen/placed_feature/fancy_oak_checked.json
-data:data/minecraft/worldgen/configured_feature/oak.json
-ls:data/minecraft/worldgen/configured_feature/.*oak
+data:data/minecraft/worldgen/placed_feature/patch_grass_plain.json
+data:data/minecraft/worldgen/dimension_type/overworld.json
+data:data/minecraft/tags/worldgen/biome/is_overworld.json
+data:data/minecraft/tags/worldgen/biome/has_village_plains.json
+data:data/minecraft/worldgen/structure/village_plains.json
+data:data/minecraft/worldgen/template_pool/village/plains/town_centers.json
