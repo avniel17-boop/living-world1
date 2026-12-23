@@ -1,0 +1,9 @@
+data:data/minecraft/worldgen/biome/plains.json
+ls:data/minecraft/worldgen/biome/
+net.minecraft.world.level.chunk.ChunkAccess
+net.minecraft.world.level.chunk.ChunkGenerator
+net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
+net.minecraft.world.level.chunk.LevelChunkSection
+net.minecraft.world.level.biome.BiomeResolver
+net.minecraft.server.level.ServerLevel
+net.minecraft.world.level.biome.Biome

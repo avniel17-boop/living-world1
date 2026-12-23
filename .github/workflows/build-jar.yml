@@ -238,6 +238,25 @@ jobs:
       - name: Build mod
         run: gradle -p "${{ steps.project.outputs.project_dir }}" build --stacktrace
 
+      - name: Inspect Minecraft jar (only when inspect.txt exists)
+        if: always() && hashFiles('inspect.txt') != ''
+        shell: bash
+        run: |
+          jar=""
+          for j in $(find ~/.gradle /home/runner -name "*.jar" -size +5M 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/world/level/chunk/ChunkAccess.class"; then jar="$j"; break; fi
+          done
+          echo "JAR=$jar"
+          [ -z "$jar" ] && exit 0
+          while read -r line; do
+            case "$line" in
+              data:*) f="${line#data:}"; echo "=== $f"; unzip -p "$jar" "$f" | head -c 6000; echo;;
+              ls:*) d="${line#ls:}"; echo "=== ls $d"; unzip -l "$jar" | grep "$d" | awk '{print $4}' | head -80;;
+              "") ;;
+              *) echo "=== javap $line"; javap -p -cp "$jar" "$line" 2>&1 | head -150;;
+            esac
+          done < inspect.txt
+
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
