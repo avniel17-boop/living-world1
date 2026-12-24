@@ -1,10 +1,2 @@
-data:data/minecraft/worldgen/biome/plains.json
-net.minecraft.world.level.levelgen.structure.StructureStart::placeInChunk
-net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator::buildTerrain
-net.minecraft.world.level.chunk.ChunkGenerator::createBiomes
-net.minecraft.world.level.chunk.PalettedContainer::( set| getAndSet| get\()
-net.minecraft.world.level.levelgen.Heightmap::(update|getFirstAvailable|primeHeightmaps|getHighestTaken)
-net.minecraft.world.level.chunk.ChunkAccess::(getHeight|setBlockState|getOrCreateHeightmapUnprimed)
-net.minecraft.world.level.block.state.properties.Property::getValue
-net.minecraft.world.level.levelgen.structure.BoundingBox::(minY|maxY|getCenter|minX|maxX)
-net.minecraft.world.level.biome.Biome::(getGenerationSettings|getMobSettings)
+net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator::createBiomes
+net.minecraft.world.level.levelgen.structure.StructureStart::getBoundingBox
