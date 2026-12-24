@@ -1,3 +1,2 @@
-net.minecraft.world.level.biome.BiomeResolver
-net.minecraft.world.level.biome.BiomeSource
-net.minecraft.world.level.biome.Climate$Sampler
+net.minecraft.world.level.biome.MultiNoiseBiomeSource
+code:net.minecraft.world.level.biome.BiomeSource::(createResolver|createUncachedResolver|createCachingResolver|getNoiseBiome)

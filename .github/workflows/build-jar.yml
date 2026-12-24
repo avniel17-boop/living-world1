@@ -251,6 +251,7 @@ jobs:
           while read -r line; do
             case "$line" in
               data:*) f="${line#data:}"; echo "=== $f"; unzip -p "$jar" "$f" | head -c 6000; echo;;
+              code:*) r="${line#code:}"; c="${r%%::*}"; pat="${r#*::}"; echo "=== code $c ~ $pat"; javap -p -c -cp "$jar" "$c" 2>&1 | grep -E "^  [a-z].*\\(|$pat" | head -120;;
               ls:*) d="${line#ls:}"; echo "=== ls $d"; unzip -l "$jar" | grep "$d" | awk '{print $4}' | head -80;;
               "") ;;
               *::*) c="${line%%::*}"; pat="${line#*::}"; echo "=== javap $c ~ $pat"; javap -p -cp "$jar" "$c" 2>&1 | grep -E "$pat" | head -80;;
@@ -280,3 +281,4 @@ jobs:
           git push
 # inspect 1798096261
 # inspect 1798096321
+# inspect 1798096396
