@@ -1,0 +1,2 @@
+net.minecraft.world.level.biome.BiomeSource::(possibleBiomes|getNoiseBiome|collectPossibleBiomes)
+net.minecraft.world.level.biome.MultiNoiseBiomeSource::(getNoiseBiome|possibleBiomes|collectPossible)
