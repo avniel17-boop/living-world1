@@ -1,10 +1,10 @@
-data:data/minecraft/worldgen/configured_feature/fancy_oak.json
-data:data/minecraft/worldgen/placed_feature/fancy_oak_checked.json
-data:data/minecraft/worldgen/configured_feature/trees_plains.json
-data:data/minecraft/worldgen/placed_feature/trees_plains.json
-data:data/minecraft/worldgen/placed_feature/patch_grass_plain.json
-data:data/minecraft/worldgen/dimension_type/overworld.json
-data:data/minecraft/tags/worldgen/biome/is_overworld.json
-data:data/minecraft/tags/worldgen/biome/has_village_plains.json
-data:data/minecraft/worldgen/structure/village_plains.json
-data:data/minecraft/worldgen/template_pool/village/plains/town_centers.json
+data:data/minecraft/worldgen/biome/plains.json
+net.minecraft.world.level.levelgen.structure.StructureStart::placeInChunk
+net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator::buildTerrain
+net.minecraft.world.level.chunk.ChunkGenerator::createBiomes
+net.minecraft.world.level.chunk.PalettedContainer::( set| getAndSet| get\()
+net.minecraft.world.level.levelgen.Heightmap::(update|getFirstAvailable|primeHeightmaps|getHighestTaken)
+net.minecraft.world.level.chunk.ChunkAccess::(getHeight|setBlockState|getOrCreateHeightmapUnprimed)
+net.minecraft.world.level.block.state.properties.Property::getValue
+net.minecraft.world.level.levelgen.structure.BoundingBox::(minY|maxY|getCenter|minX|maxX)
+net.minecraft.world.level.biome.Biome::(getGenerationSettings|getMobSettings)
