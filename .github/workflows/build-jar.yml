@@ -279,6 +279,3 @@ jobs:
           git add builds/livingworld-playable.jar
           git commit -m "Add built playable JAR" || exit 0
           git push
-# inspect 1798096261
-# inspect 1798096321
-# inspect 1798096396
